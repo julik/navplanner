@@ -30,14 +30,17 @@ describe NAS1Printer do
       legs << Leg.new(from, to)
     end
 
-    beacon_list = []
     out = StringIO.new
     p = NAS1Printer.new
 
     I18n.locale = :en
     p.print_plan(legs, out)
+    expect(out.string).to start_with("NAS-1 legs\nDeparture latitude 68.8, ")
+    expect(out.string).to match(/BETMA UVSAS \| 00\d°\d\d′ +\| 164\.2 +\| - +\| 9\.5 \/ 10\.4/)
+    expect(out.string).to include('NDB 350 (LON •−•• −−− −•)')
     
     I18n.locale = :ru
     p.print_plan(legs, out)
+    expect(out.string).to include('Участки НАС-1')
   end
 end

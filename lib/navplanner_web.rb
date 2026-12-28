@@ -1,5 +1,6 @@
 require 'sinatra/base'
 require 'haml'
+require 'sentry-ruby'
 require 'thread'
 
 class NavplannerWeb < Sinatra::Base
@@ -14,7 +15,7 @@ class NavplannerWeb < Sinatra::Base
   end
 
   error do |err|
-    Raven.capture_exception(err)
+    Sentry.capture_exception(err)
     @error = err
     haml :index
   end

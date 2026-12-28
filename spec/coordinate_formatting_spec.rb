@@ -5,6 +5,11 @@ describe CoordinateFormatting do
     it 'converts neg. degrees to positive' do
       expect(CoordinateFormatting.degrees_with_minutes(-10.3)).to eq('349°42′')
     end
+
+    it 'carries over when minutes round up to a full degree' do
+      expect(CoordinateFormatting.degrees_with_minutes(351.999)).to eq('352°00′')
+      expect(CoordinateFormatting.degrees_with_minutes(359.999)).to eq('000°00′')
+    end
   end
   
   describe 'latitude' do

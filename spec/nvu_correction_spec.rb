@@ -11,9 +11,13 @@ describe NVUCorrection do
     expect(correction.beacon.chan).to eq("24")
   end
 
-  it 'correctly computes the angles' do
-    require 'ostruct'
+  it 'returns nil when all the beacons are out of reach' do
+    from = double(lat: -54.9, lon: -68.3)
+    to = double(lat: -53.0, lon: -70.8)
+    expect(NVUCorrection.compute_automatically(Leg.new(from, to))).to be_nil
+  end
 
+  it 'correctly computes the angles' do
     #<struct RSBN lat=69.105, lon=32.4267, ident="VA", name="MURMANSK Kilpyavr", chan="25", elev_mtr=93.0>
     beacon = double(lat: 69.105, lon: 32.4267)
     #<struct FIX lat=70.623054, lon=19.011264, ident="BETMA", name="BETMA">

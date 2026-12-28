@@ -25,6 +25,9 @@ module XPFMSPrinter
       target.puts "1 %s 0 %0.6f %0.6f" % [wpt.ident, wpt.lat, wpt.lon]
     when VOR
       target.puts "3 %s 0 %0.6f %0.6f" % [wpt.ident, wpt.lat, wpt.lon]
+    else
+      # There is no type code for the rest (DMEs, RSBNs, points from an uploaded .fms) - use a bare lat/lon entry
+      target.puts "28 %+07.3f_%+08.3f 0 %0.6f %0.6f" % [wpt.lat, wpt.lon, wpt.lat, wpt.lon]
     end
   end
 end

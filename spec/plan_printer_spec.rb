@@ -31,5 +31,10 @@ describe PlanPrinter do
     end
     out = StringIO.new
     PlanPrinter.print_plan(legs, out)
+
+    expect(out.string).to start_with("Plan ULMM > ENSB (812 NM)\n")
+    expect(out.string).to include('|  BETMA UVSAS | N72°04′59″ E019°41′59″ | 8.2°          | 8.9°         | 88.6     | - ')
+    expect(out.string).to include('DME ATA 11740 (ALTA VOR/DME)')
+    expect(out.string).to include('NDB LON 350 (LONGYEAR NDB)')
   end
 end

@@ -3,11 +3,8 @@ module CoordinateFormatting
   
   # For headings and NVU entry
   def degrees_with_minutes(degrees_float)
-    if degrees_float < 0
-      degrees_float += 360.0
-    end
-    degrees = degrees_float.floor
-    minutes = (60 * (degrees_float - degrees)).round
+    # Round before splitting, otherwise 351.999 comes out as 351°60′
+    degrees, minutes = ((degrees_float * 60).round % (360 * 60)).divmod(60)
     
     '%03d°%02d′' % [degrees, minutes]
   end

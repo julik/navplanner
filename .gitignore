@@ -16,6 +16,5 @@ coverage.*
 .idea
 .yardoc
 **/*.log
-.ruby-version
 scratchpad
 tmp

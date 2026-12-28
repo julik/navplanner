@@ -35,8 +35,22 @@ describe NVUPrinter do
 
     I18n.locale = :en
     p.print_plan(legs, out)
+    expect(out.string).to start_with("NVU waypoint list\nMedian TKS 𝞅 73.5, ")
+    expect(out.string).to match(/PELOR KELEK .+\| 135\.6 +\| 25 \(VA •••− •−\) +\| 266°49′ +\| 52\.6 \/ -164\.8/)
+    expect(out.string).to match(/BETMA UVSAS .+\| 164\.2 +\| - +\| - +\| - \/ -/)
     
     I18n.locale = :ru
-    p.print_plan(legs, $stdout)
+    p.print_plan(legs, out)
+    expect(out.string).to include('ЧО НВУ')
+  end
+
+  it 'lists abeam points of combined legs with the distance to go' do
+    from = FIX.new(76.445833, 18.398667, 'EDIKI', 'EDIKI')
+    abeam = FIX.new(77.266667, 18.043333, 'OTVIK', 'OTVIK')
+    to = FIX.new(77.957972, 17.718306, 'AMPIS', 'AMPIS')
+
+    out = StringIO.new
+    NVUPrinter.new.print_plan([Leg.new(from, to, [abeam])], out)
+    expect(out.string).to match(/ - OTVIK +\| - +\| ↧ 77\.3/)
   end
 end

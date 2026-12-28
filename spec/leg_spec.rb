@@ -56,4 +56,11 @@ describe Leg do
     expect(leg.inbound_tk).to be_within(0.01).of(70.3819)
     expect(leg.gc_bearing_from(magadan)).to be_within(0.01).of(57.3971)
   end
+
+  it 'refuses to combine legs which return to the same point' do
+    pt1 = double(name: 'BETMA', lat: 70.623054, lon: 19.011264)
+    pt2 = double(name: 'UVSAS', lat: 72.083333, lon: 19.7)
+
+    expect { Leg.combined(Leg.new(pt1, pt2), Leg.new(pt2, pt1)) }.to raise_error(/combine into a point/)
+  end
 end

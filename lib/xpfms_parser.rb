@@ -48,4 +48,17 @@ class XPFMSParser
       end
     end
   end
+
+  def self.parse_fms_10_9(io)
+    [].tap do |waypoints|
+      io.each_line do |line|
+        # The two header counters only have one component each
+        waypoint_type, waypoint_name, waypoint_altitude, lat, lon = line.strip.split(/\s+/)
+        next unless lon
+        next if waypoint_type == '0' # X-Plane pads the plan with empty entries
+
+        waypoints << Waypoint.new(waypoint_name, waypoint_altitude.to_f, lat.to_f, lon.to_f)
+      end
+    end
+  end
 end

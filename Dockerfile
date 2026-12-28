@@ -1,17 +1,12 @@
-FROM ruby:2.6-alpine AS rack-base
+FROM ruby:4.1-alpine AS rack-base
 
 WORKDIR /webapp
 COPY Gemfile Gemfile.lock ./
-RUN apk update && apk add \
-  linux-headers \
-  tzdata \
-  build-base \
-  curl-dev \
-  sqlite sqlite-dev \
-  git && \
-  gem update bundler && \
-  bundle install --deployment --without development test  --jobs 4 && \
-  rm -rf /usr/local/bundle/cache && \
+ENV BUNDLE_DEPLOYMENT=1 \
+    BUNDLE_PATH=/usr/local/bundle \
+    BUNDLE_WITHOUT="development test"
+RUN apk add --no-cache tzdata build-base linux-headers && \
+  bundle install --jobs 4 && \
   apk del build-base linux-headers
 
 # Time to drop privileges and switch workdir to the user itself
@@ -20,7 +15,8 @@ USER webapp
 COPY --chown="webapp" . /webapp
 
 # Set the correct Rack env
-ARG RACK_ENV=development
+# Outside of production Sinatra only answers to localhost and bare IPs
+ARG RACK_ENV=production
 ENV RACK_ENV=$RACK_ENV
 
 # Now create the result image
@@ -34,4 +30,4 @@ ENV APP_REVISION=$APP_REVISION
 LABEL app_revision=$APP_REVISION
 
 EXPOSE 9292
-CMD bundle exec puma --port 9292
+CMD ["bundle", "exec", "puma", "--port", "9292"]

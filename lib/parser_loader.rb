@@ -101,19 +101,9 @@ class ParserLoader
           break if line.strip == '99'
           parts = line.split(/\s+/)
           if parts[0] == '1'
-            if last_apt
-              if defining_lats.any?
-                avg_lat = defining_lats.inject(&:+) / defining_lats.length
-                avg_lon = defining_lons.inject(&:+) / defining_lons.length
-                last_apt.lat = avg_lat
-                last_apt.lon = avg_lon
-                points << last_apt
-              else
-                @logger.warn { "No runways defined for #{last_apt.inspect}" }
-              end
-              defining_lats = []
-              defining_lons = []
-            end
+            add_airport(points, last_apt, defining_lats, defining_lons) if last_apt
+            defining_lats = []
+            defining_lons = []
             apt_id = parts[4]
             apt_name = parts[5..-1].join(' ')
             last_apt = APT.new(0.0, 0.0, apt_id, apt_name)
@@ -126,7 +116,18 @@ class ParserLoader
             defining_lons << parts[19].to_f
           end
         end
+        add_airport(points, last_apt, defining_lats, defining_lons) if last_apt
       end
+    end
+  end
+
+  def add_airport(points, apt, runway_lats, runway_lons)
+    if runway_lats.any?
+      apt.lat = runway_lats.sum / runway_lats.length
+      apt.lon = runway_lons.sum / runway_lons.length
+      points << apt
+    else
+      @logger.warn { "No runways defined for #{apt.inspect}" }
     end
   end
 
